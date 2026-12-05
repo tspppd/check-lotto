@@ -125,11 +125,14 @@ function ResultCard({ result }: { result: CheckResult }) {
       <ul className="flex flex-col gap-1 rounded-xl bg-white p-4 text-foreground">
         {result.hits.map((h) => (
           <li key={h.type} className="flex items-center justify-between gap-3 text-xl">
-            <span className="font-bold">{h.label}</span>
-            <span className="font-extrabold text-success">{baht(h.amount)}</span>
+            <span className="font-bold">
+              {h.label}
+              {h.count > 1 && ` × ${h.count}`}
+            </span>
+            <span className="font-extrabold text-success">{baht(h.amount * h.count)}</span>
           </li>
         ))}
-        {result.hits.length > 1 && (
+        {(result.hits.length > 1 || result.hits[0].count > 1) && (
           <li className="mt-1 flex items-center justify-between gap-3 border-t-2 border-border pt-2 text-xl">
             <span className="font-bold">รวม</span>
             <span className="font-extrabold text-success">{baht(result.total)}</span>

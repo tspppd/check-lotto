@@ -21,6 +21,8 @@ model Draw {
 }
 
 /// เลขที่ถูกรางวัลแต่ละตัว (1 งวดมี 172 แถว)
+/// เลขเดียวกันออกซ้ำในรางวัลเดียวกันได้ (เช่น งวด 1 ส.ค. 2562 รางวัลที่ 5 ออก 354809 สองครั้ง)
+/// จึงไม่มี unique บน (drawId, type, number) — saveDraw ลบแล้วสร้างใหม่ทั้งงวดใน transaction เดียว
 model PrizeNumber {
   id     String    @id @default(cuid())
   drawId String
@@ -29,7 +31,7 @@ model PrizeNumber {
   number String
   amount Int
 
-  @@unique([drawId, type, number])
+  @@index([drawId, type])
   @@index([number])
 }
 

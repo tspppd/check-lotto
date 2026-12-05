@@ -11,8 +11,8 @@ function NumberCard({ group, className = "" }: { group: PrizeGroup; className?: 
     <div className={`flex flex-col gap-1 rounded-2xl border-2 border-border p-3 ${className}`}>
       <span className="text-lg text-muted-foreground">{PRIZE_META[group.type].label}</span>
       <span className="lotto-num flex flex-wrap gap-x-3 text-2xl leading-tight font-extrabold">
-        {group.numbers.map((n) => (
-          <span key={n}>{n}</span>
+        {group.numbers.map((n, i) => (
+          <span key={i}>{n}</span>
         ))}
       </span>
       <Amount group={group} />
@@ -38,8 +38,8 @@ function ListCard({ group, cols = 2 }: { group: PrizeGroup; cols?: 2 | 3 }) {
 function Numbers({ group, cols }: { group: PrizeGroup; cols: 2 | 3 }) {
   return (
     <ul className={`grid gap-x-3 gap-y-1 ${cols === 2 ? "grid-cols-2 text-[1.375rem]" : "grid-cols-3 text-xl"}`}>
-      {group.numbers.map((n) => (
-        <li key={n} className="lotto-num font-bold">
+      {group.numbers.map((n, i) => (
+        <li key={i} className="lotto-num font-bold">
           {n}
         </li>
       ))}

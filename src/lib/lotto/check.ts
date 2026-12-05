@@ -6,6 +6,8 @@ export interface PrizeHit {
   amount: number;
   /** เลขที่ตรงกัน เช่น "83" สำหรับเลขท้าย 2 ตัว */
   matched: string;
+  /** จำนวนครั้งที่เลขนี้ออกในรางวัลนี้ (ปกติ 1 แต่บางงวดออกซ้ำ ได้รางวัลทุกครั้ง) */
+  count: number;
 }
 
 export interface CheckResult {
@@ -36,11 +38,12 @@ export function checkTicket(ticket: string, result: LotteryResult): CheckResult 
   for (const type of PRIZE_TYPES) {
     const group = result.prizes[type];
     const part = slice(ticket, type);
-    if (group.numbers.includes(part)) {
-      hits.push({ type, label: PRIZE_META[type].label, amount: group.amount, matched: part });
+    const count = group.numbers.filter((n) => n === part).length;
+    if (count > 0) {
+      hits.push({ type, label: PRIZE_META[type].label, amount: group.amount, matched: part, count });
     }
   }
-  return { ticket, hits, total: hits.reduce((sum, h) => sum + h.amount, 0) };
+  return { ticket, hits, total: hits.reduce((sum, h) => sum + h.amount * h.count, 0) };
 }
 
 /** ผลครบทุกรางวัลหรือยัง (ระหว่างถ่ายทอดสดอาจได้ผลไม่ครบ) */

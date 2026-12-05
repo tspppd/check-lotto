@@ -85,3 +85,20 @@ describe("isComplete (รูปแบบรางวัลเก่า)", () => 
     expect(isComplete(partial)).toBe(false);
   });
 });
+
+describe("เลขออกซ้ำในรางวัลเดียวกัน (เช่น งวด 1 ส.ค. 2562)", () => {
+  it("ได้รางวัลตามจำนวนครั้งที่ออก", () => {
+    const dup = structuredClone(result);
+    dup.prizes.FIFTH.numbers = [...dup.prizes.FIFTH.numbers.slice(0, 98), "354809", "354809"];
+    expect(isComplete(dup)).toBe(true);
+    const r = checkTicket("354809", dup);
+    expect(r.hits).toEqual([{ type: "FIFTH", label: "รางวัลที่ 5", amount: 20_000, matched: "354809", count: 2 }]);
+    expect(r.total).toBe(40_000);
+  });
+
+  it("เลขหน้า 3 ตัวออกซ้ำกันทั้ง 2 รางวัล", () => {
+    const dup = structuredClone(result);
+    dup.prizes.FRONT3.numbers = ["276", "276"];
+    expect(checkTicket("276000", dup).total).toBe(8_000);
+  });
+});
