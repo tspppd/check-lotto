@@ -1,3 +1,4 @@
+import { FontSizeButton } from "@/components/font-size-button";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 
@@ -25,6 +26,7 @@ export function PageHeader({
           </Link>
         )}
         <h1 className="text-[2rem] leading-tight font-extrabold">{title}</h1>
+        <FontSizeButton />
       </div>
       {(subtitle || action) && (
         <div className="mt-1 flex items-center justify-between gap-3">
