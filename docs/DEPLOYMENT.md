@@ -39,10 +39,26 @@ Neon Console → โปรเจ็คนี้ → **Branches**
 | ตัวแปร | Production | staging | Preview (dev / อื่น ๆ) |
 |---|---|---|---|
 | `DATABASE_URL` | Neon `main` pooled | Neon `staging` pooled | Neon `dev` pooled |
-| `DIRECT_URL` | Neon `main` direct | Neon `staging` direct | Neon `dev` direct |
 | `CRON_SECRET` | สุ่มใหม่ (`openssl rand -hex 32`) | — | — |
 
-Vercel Cron (`vercel.json`) ทำงานเฉพาะ production deployment จึงต้องใช้ `CRON_SECRET` แค่ใน Production
+ไม่ต้องใส่ `DIRECT_URL` ใน Vercel เพราะแอปไม่ได้ใช้ตอนรัน ใช้แค่ตอน migrate ซึ่งทำใน GitHub Actions
+
+ใส่ผ่าน CLI ได้ (ใส่แบบ `--sensitive` เพื่อไม่ให้ใครเปิดดูค่าได้อีก):
+
+```bash
+openssl rand -hex 32 | vercel env add CRON_SECRET production --sensitive
+vercel env add DATABASE_URL production --sensitive        # วาง Neon main (pooled)
+vercel env add DATABASE_URL preview staging --sensitive   # วาง Neon staging (pooled) — ต้องเชื่อม Git ก่อน
+vercel env add DATABASE_URL preview --sensitive           # วาง Neon dev (pooled)
+```
+
+### CRON_SECRET ทำงานอย่างไร
+
+- ถ้าโปรเจ็คมีตัวแปร `CRON_SECRET` Vercel จะแนบ header `Authorization: Bearer <CRON_SECRET>` ให้เองทุกครั้งที่เรียก cron
+- `/api/cron/sync` ตรวจ header นี้ ถ้าไม่ตรงตอบ 401 กันคนนอกยิง endpoint
+- ค่าเป็นอะไรก็ได้ที่สุ่มและยาวพอ (แนะนำ 32 ไบต์ hex) ไม่ต้องจำ ไม่ต้องใส่ใน `.env` บนเครื่อง ยกเว้นจะทดสอบ cron เอง
+- Vercel Cron (`vercel.json`) ทำงานเฉพาะ production deployment จึงใส่แค่ Production
+- ทดสอบหลัง deploy: Vercel → Project → **Settings → Cron Jobs → Run** แล้วดู log ว่าได้ `{"date": "...", "saved": true}`
 
 ## 3. GitHub — Environments สำหรับ migration
 
