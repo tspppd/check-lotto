@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, staging, release]
+  pull_request:
+    branches: [dev, staging, release]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      # build โดยไม่ต่อ DB (แอป fallback ไปดึงจาก API กองสลาก)
+      - run: npm run build
+
+  # apply migration ให้ DB ของ environment นั้น เมื่อ push เข้า staging / release
+  migrate:
+    needs: test
+    if: github.event_name == 'push' && (github.ref_name == 'staging' || github.ref_name == 'release')
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'release' && 'production' || 'staging' }}
+    concurrency: migrate-${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma migrate deploy
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
