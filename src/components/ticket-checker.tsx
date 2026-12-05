@@ -2,10 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
-import { CircleCheckBig, CircleX, Clock } from "lucide-react";
+import { Camera, ImageUp } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { checkTicket, isComplete, type CheckResult } from "@/lib/lotto/check";
+import { ResultActions, ResultCard, resultMessage } from "@/components/result-card";
+import { setPendingImage } from "@/lib/client/pending-image";
+import { checkTicket, isComplete } from "@/lib/lotto/check";
 import type { LotteryResult } from "@/lib/lotto/types";
 import { baht } from "@/lib/thai-date";
 
@@ -14,6 +18,8 @@ export function TicketChecker({ result }: { result: LotteryResult }) {
   // เก็บแค่เลขที่ตรวจ แล้วคำนวณผลใหม่ทุกครั้งที่ผลรางวัลอัปเดต (ระหว่างถ่ายทอดสด)
   const [tickets, setTickets] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const scanHref = `/scan?date=${result.date}`;
   const complete = isComplete(result);
 
   const history = useMemo(() => tickets.map((t) => checkTicket(t, result)), [tickets, result]);
@@ -67,9 +73,37 @@ export function TicketChecker({ result }: { result: LotteryResult }) {
         </InputOTPGroup>
       </InputOTP>
 
+      {!current && (
+        <div className="grid grid-cols-2 gap-3">
+          <Link
+            href={scanHref}
+            className="flex h-16 items-center justify-center gap-2 rounded-lg border-2 border-primary bg-secondary text-xl font-bold text-primary"
+          >
+            <Camera className="size-7" aria-hidden />
+            ถ่ายรูป
+          </Link>
+          <label className="flex h-16 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-primary bg-secondary text-xl font-bold text-primary focus-within:ring-3 focus-within:ring-primary/40">
+            <ImageUp className="size-7" aria-hidden />
+            เลือกรูป
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setPendingImage(file);
+                router.push(`${scanHref}&from=upload`);
+              }}
+            />
+          </label>
+        </div>
+      )}
+
       {current ? (
         <>
           <ResultCard result={current} complete={complete} />
+          <ResultActions result={current} complete={complete} drawDate={result.date} />
           <Button size="xl" onClick={next}>
             ตรวจใบต่อไป
           </Button>
@@ -82,13 +116,7 @@ export function TicketChecker({ result }: { result: LotteryResult }) {
 
       {/* ประกาศผลให้โปรแกรมอ่านหน้าจอ */}
       <p className="sr-only" aria-live="polite">
-        {current
-          ? current.hits.length
-            ? `เลข ${current.ticket} ถูก ${current.hits.map((h) => h.label).join(" และ ")} รวม ${baht(current.total)}`
-            : complete
-              ? `เลข ${current.ticket} ไม่ถูกรางวัล`
-              : `เลข ${current.ticket} ยังไม่ถูกรางวัลที่ออกแล้ว ผลยังออกไม่ครบ`
-          : ""}
+        {current ? resultMessage(current, complete) : ""}
       </p>
 
       {history.length > 1 && (
@@ -109,64 +137,5 @@ export function TicketChecker({ result }: { result: LotteryResult }) {
         </div>
       )}
     </section>
-  );
-}
-
-function ResultCard({ result, complete }: { result: CheckResult; complete: boolean }) {
-  if (result.hits.length === 0 && !complete) {
-    return (
-      <div className="flex items-center gap-4 rounded-2xl bg-accent p-5 text-accent-foreground">
-        <Clock className="size-12 shrink-0" aria-hidden />
-        <div>
-          <p className="text-[1.5rem] leading-tight font-extrabold">ยังไม่ถูกรางวัลที่ออกแล้ว</p>
-          <p className="text-lg">ผลยังออกไม่ครบ ระบบจะตรวจให้ใหม่อัตโนมัติ</p>
-        </div>
-      </div>
-    );
-  }
-  if (result.hits.length === 0) {
-    return (
-      <div className="flex items-center gap-4 rounded-2xl bg-muted p-5">
-        <CircleX className="size-12 shrink-0 text-muted-foreground" aria-hidden />
-        <div>
-          <p className="text-[1.75rem] leading-tight font-extrabold">ไม่ถูกรางวัล</p>
-          <p className="text-lg text-muted-foreground">เป็นกำลังใจให้งวดหน้า</p>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-success p-4 text-white">
-      <div className="flex items-center gap-3">
-        <CircleCheckBig className="size-12 shrink-0" aria-hidden />
-        <p className="text-[1.875rem] leading-tight font-extrabold">
-          ยินดีด้วย!
-          <br />
-          ถูกรางวัล
-        </p>
-      </div>
-      <ul className="flex flex-col gap-1 rounded-xl bg-white p-3 text-foreground">
-        {result.hits.map((h) => (
-          <li key={h.type} className="flex flex-wrap items-baseline justify-between gap-x-3 text-xl">
-            <span className="font-bold whitespace-nowrap">
-              {h.label}
-              {h.count > 1 && ` × ${h.count}`}
-            </span>
-            <span className="ml-auto font-extrabold whitespace-nowrap text-success">{baht(h.amount * h.count)}</span>
-          </li>
-        ))}
-        {(result.hits.length > 1 || result.hits[0].count > 1) && (
-          <li className="mt-1 flex items-center justify-between gap-3 border-t-2 border-border pt-2 text-xl">
-            <span className="font-bold">รวม</span>
-            <span className="font-extrabold text-success">{baht(result.total)}</span>
-          </li>
-        )}
-      </ul>
-      <p className="text-base">
-        {complete
-          ? "โปรดตรวจสอบกับใบตรวจผลของกองสลากอีกครั้งก่อนขึ้นเงินรางวัล"
-          : "ผลยังออกไม่ครบ อาจถูกรางวัลเพิ่มได้ ระบบจะตรวจให้ใหม่อัตโนมัติ"}
-      </p>
-    </div>
   );
 }

@@ -1,10 +1,10 @@
 // Service worker ของแอปตรวจสลาก — ทำให้เปิดได้และตรวจเลขได้แม้ไม่มีเน็ต
 // เปลี่ยน VERSION เมื่อแก้ไฟล์นี้ เพื่อล้าง cache เก่า
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `pages-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const DATA = `data-${VERSION}`;
-const PRECACHE = ["/", "/results", "/manifest.webmanifest", "/pwa-icon/192"];
+const PRECACHE = ["/", "/results", "/my-tickets", "/scan", "/manifest.webmanifest", "/pwa-icon/192"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
