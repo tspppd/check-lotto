@@ -121,3 +121,20 @@ export async function getDrawDates(): Promise<string[]> {
   ]);
   return [...new Set([...fromGlo, ...fromDb])].sort().reverse();
 }
+
+/**
+ * ผลล่าสุดแบบสด สำหรับช่วงถ่ายทอดสด: cache สั้นมาก (~15 วินาที) เพื่อให้ผู้ใช้หลายคน
+ * ที่ดึงพร้อมกันยิง API กองสลากแค่ครั้งเดียวต่อรอบ
+ */
+export async function getLiveResult(): Promise<LotteryResult | null> {
+  "use cache";
+  cacheLife({ stale: 10, revalidate: 15, expire: 60 });
+  cacheTag("live");
+
+  const fetched = await fetchLatest();
+  if (!fetched) return null;
+  if (isComplete(fetched.result)) {
+    await saveDraw(fetched).catch((e) => console.error("saveDraw failed", e));
+  }
+  return fetched.result;
+}

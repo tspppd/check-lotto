@@ -11,7 +11,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:backfill": "tsx scripts/backfill.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "live:record": "tsx scripts/record-live.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -42,5 +43,8 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }
