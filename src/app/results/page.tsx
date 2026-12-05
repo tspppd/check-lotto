@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { getDrawDates } from "@/lib/lotto/repo";
 import { thaiDate, thaiYear } from "@/lib/thai-date";
@@ -15,6 +15,14 @@ export default async function ResultsPage() {
     <>
       <PageHeader title="ผลย้อนหลัง" subtitle="เลือกงวดที่ต้องการตรวจ" />
       <main className="flex flex-col gap-6 p-5">
+        <Link
+          href="/history"
+          className="flex min-h-16 items-center gap-3 rounded-2xl border-2 border-primary bg-secondary px-4 text-xl font-bold text-primary"
+        >
+          <Search className="size-7 shrink-0" aria-hidden />
+          เลขนี้เคยออกไหม? ค้นหาเลข
+          <ChevronRight className="ml-auto size-7 shrink-0" aria-hidden />
+        </Link>
         {[...byYear].map(([year, list]) => (
           <section key={year} aria-labelledby={`y${year}`} className="flex flex-col gap-2">
             <h2 id={`y${year}`} className="text-2xl font-extrabold">

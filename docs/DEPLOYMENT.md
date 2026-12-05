@@ -40,6 +40,9 @@ Neon Console → โปรเจ็คนี้ → **Branches**
 |---|---|---|---|
 | `DATABASE_URL` | Neon `main` pooled | Neon `staging` pooled | Neon `dev` pooled |
 | `CRON_SECRET` | สุ่มใหม่ (`openssl rand -hex 32`) | — | — |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | คู่กุญแจ production | — | คู่กุญแจทดสอบ (ไม่ใส่ก็ได้) |
+| `VAPID_PRIVATE_KEY` | คู่กุญแจ production | — | คู่กุญแจทดสอบ (ไม่ใส่ก็ได้) |
+| `VAPID_SUBJECT` | `mailto:อีเมลติดต่อ` | — | — |
 
 ไม่ต้องใส่ `DIRECT_URL` ใน Vercel เพราะแอปไม่ได้ใช้ตอนรัน ใช้แค่ตอน migrate ซึ่งทำใน GitHub Actions
 
@@ -52,6 +55,21 @@ vercel env add DATABASE_URL production --sensitive        # วาง Neon main 
 vercel env add DATABASE_URL preview staging --sensitive   # วาง Neon staging (pooled) — ต้องเชื่อม Git ก่อน
 vercel env add DATABASE_URL preview --sensitive           # วาง Neon dev (pooled)
 ```
+
+### Web Push (แจ้งเตือนเมื่อผลออก)
+
+สร้างคู่กุญแจ VAPID หนึ่งครั้งต่อ environment แล้วใส่ใน Vercel (ถ้าเปลี่ยนกุญแจ ผู้ใช้ที่เปิดแจ้งเตือนไว้ต้องเปิดใหม่):
+
+```bash
+npx web-push generate-vapid-keys
+vercel env add NEXT_PUBLIC_VAPID_PUBLIC_KEY production   # วาง Public Key
+vercel env add VAPID_PRIVATE_KEY production --sensitive  # วาง Private Key
+vercel env add VAPID_SUBJECT production                  # เช่น mailto:you@example.com
+```
+
+`NEXT_PUBLIC_VAPID_PUBLIC_KEY` ถูกฝังตอน build ต้อง redeploy หลังใส่ ไม่ใส่ตัวแปรเหล่านี้ = ปุ่มแจ้งเตือนจะไม่แสดง แอปส่วนอื่นใช้ได้ปกติ
+
+แจ้งเตือนถูกส่งครั้งเดียวต่องวด (คอลัมน์ `Draw.notifiedAt`): ส่งทันทีที่ `/api/live` เห็นผลครบ หรือตอน cron 18:00 น. ถ้าไม่มีใครเปิดแอปช่วงนั้น iPhone ต้องติดตั้งแอปไว้ที่หน้าจอโฮม (iOS 16.4+) ถึงจะรับแจ้งเตือนได้
 
 ### CRON_SECRET ทำงานอย่างไร
 

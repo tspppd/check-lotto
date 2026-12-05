@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const items = [
   { href: "/", label: "ตรวจสลาก", icon: CircleCheckBig, match: (p: string) => p === "/" || p === "/scan" },
   { href: "/my-tickets", label: "สลากของฉัน", icon: Ticket, match: (p: string) => p === "/my-tickets" },
-  { href: "/results", label: "ผลย้อนหลัง", icon: CalendarClock, match: (p: string) => p.startsWith("/results") },
+  { href: "/results", label: "ผลย้อนหลัง", icon: CalendarClock, match: (p: string) => p.startsWith("/results") || p === "/history" },
 ] as const;
 
 // เมนูล่างใช้ขนาดตัวอักษรคงที่ (px) ไม่ขยายตามปุ่มปรับขนาด เพื่อให้ 3 เมนูพอดีจอเสมอ

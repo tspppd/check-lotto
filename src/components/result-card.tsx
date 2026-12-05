@@ -2,9 +2,10 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { BookmarkCheck, BookmarkPlus, CircleCheckBig, CircleX, Clock, Volume2 } from "lucide-react";
+import { BookmarkCheck, BookmarkPlus, CircleCheckBig, CircleX, Clock, Share2, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { addTicket, hasTicket, useMyTickets } from "@/lib/client/my-tickets";
+import { shareResultImage } from "@/lib/client/share-image";
 import { speak, spellDigits, useSpeechSupported } from "@/lib/client/speech";
 import type { CheckResult } from "@/lib/lotto/check";
 import { baht } from "@/lib/thai-date";
@@ -78,18 +79,44 @@ export function ResultCard({ result, complete }: { result: CheckResult; complete
   );
 }
 
-/** ปุ่ม "ฟังผล" และ "บันทึกสลาก" ใต้ผลตรวจ */
+/** ปุ่ม "ฟังผล" "แชร์ผล" และ "บันทึกสลาก" ใต้ผลตรวจ */
 export function ResultActions({ result, complete, drawDate }: { result: CheckResult; complete: boolean; drawDate: string }) {
   const canSpeak = useSpeechSupported();
+  const [sharing, setSharing] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const btn = "h-auto min-h-14 border-2 text-lg font-bold whitespace-normal";
+
+  async function share() {
+    setSharing(true);
+    setNote(null);
+    try {
+      const r = await shareResultImage(result, complete, drawDate);
+      if (r === "downloaded") setNote("บันทึกรูปผลตรวจลงเครื่องแล้ว");
+    } catch {
+      setNote("สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้ง");
+    } finally {
+      setSharing(false);
+    }
+  }
+
   return (
     <div className="grid grid-cols-2 gap-3">
       {canSpeak && (
-        <Button size="lg" variant="outline" className="h-auto min-h-14 border-2 text-lg font-bold whitespace-normal" onClick={() => speak(resultMessage(result, complete, true))}>
+        <Button size="lg" variant="outline" className={btn} onClick={() => speak(resultMessage(result, complete, true))}>
           <Volume2 className="size-6" aria-hidden />
           ฟังผล
         </Button>
       )}
-      <SaveTicketButton number={result.ticket} drawDate={drawDate} className={canSpeak ? "" : "col-span-2"} />
+      <Button size="lg" variant="outline" className={btn} onClick={share} disabled={sharing}>
+        <Share2 className="size-6" aria-hidden />
+        {sharing ? "กำลังสร้างรูป…" : "แชร์ผล"}
+      </Button>
+      <SaveTicketButton number={result.ticket} drawDate={drawDate} className={canSpeak ? "col-span-2" : ""} />
+      {note && (
+        <p role="status" className="col-span-2 text-center text-lg font-bold text-success">
+          {note}
+        </p>
+      )}
     </div>
   );
 }

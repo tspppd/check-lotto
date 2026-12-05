@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { isComplete } from "./check";
 import { fetchByDate, fetchDrawDates, fetchLatest, type FetchedResult } from "./glo";
+import { historyConditions } from "./history-query";
 import { PRIZE_TYPES, type LotteryResult, type PrizeGroup, type PrizeType } from "./types";
 
 const toDbDate = (date: string) => new Date(`${date}T00:00:00Z`);
@@ -137,4 +138,43 @@ export async function getLiveResult(): Promise<LotteryResult | null> {
     await saveDraw(fetched).catch((e) => console.error("saveDraw failed", e));
   }
   return fetched.result;
+}
+
+export interface HistoryHit {
+  date: string;
+  type: PrizeType;
+  number: string;
+  amount: number;
+}
+
+export interface HistoryResult {
+  hits: HistoryHit[];
+  /** จำนวนงวดที่มีในฐานข้อมูล และงวดแรกสุด (บอกผู้ใช้ว่าค้นย้อนไปถึงไหน) */
+  draws: number;
+  since: string | null;
+}
+
+/** เลขนี้เคยออกงวดไหนบ้าง (ค้นจากงวดที่เก็บใน DB) */
+export async function searchHistory(input: string): Promise<HistoryResult | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("draws");
+
+  const conditions = historyConditions(input);
+  if (!conditions || !prisma) return null;
+  const [rows, draws, first] = await Promise.all([
+    prisma.prizeNumber.findMany({
+      where: { OR: conditions.map((c) => ({ number: c.number, type: { in: c.types } })) },
+      select: { type: true, number: true, amount: true, draw: { select: { drawDate: true } } },
+      orderBy: { draw: { drawDate: "desc" } },
+      take: 300,
+    }),
+    prisma.draw.count(),
+    prisma.draw.findFirst({ orderBy: { drawDate: "asc" }, select: { drawDate: true } }),
+  ]);
+  return {
+    hits: rows.map((r) => ({ date: fromDbDate(r.draw.drawDate), type: r.type, number: r.number, amount: r.amount })),
+    draws,
+    since: first ? fromDbDate(first.drawDate) : null,
+  };
 }

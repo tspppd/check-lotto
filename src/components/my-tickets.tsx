@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { CircleCheckBig, Clock, Plus, Trash2, Volume2 } from "lucide-react";
+import { PushToggle } from "@/components/push-toggle";
 import { resultMessage } from "@/components/result-card";
 import { Button } from "@/components/ui/button";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
@@ -111,6 +112,7 @@ export function MyTickets() {
   return (
     <main className="flex flex-col gap-5 p-5">
       <AddTicket draws={draws ?? []} />
+      <PushToggle />
 
       {winners.length > 0 && (
         <section aria-live="polite" className="flex items-center gap-4 rounded-3xl bg-success p-5 text-white">
