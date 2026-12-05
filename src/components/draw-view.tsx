@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InstallApp } from "@/components/install-app";
 import { PageHeader } from "@/components/page-header";
 import { ResultBoard } from "@/components/result-board";
 import { TicketChecker } from "@/components/ticket-checker";
@@ -31,6 +32,7 @@ export function DrawView({
       />
       <main className="flex flex-col gap-5 p-5">
         {banner}
+        {!backHref && <InstallApp />}
         {/* key: ล้างช่องกรอกเมื่อเปลี่ยนงวด */}
         <TicketChecker key={result.date} result={result} />
         <ResultBoard result={result} live={live} />

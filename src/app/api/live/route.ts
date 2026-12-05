@@ -1,8 +1,9 @@
 import { revalidateTag } from "next/cache";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import { isComplete } from "@/lib/lotto/check";
 import { bangkokToday } from "@/lib/lotto/live";
 import { getLiveResult } from "@/lib/lotto/repo";
+import { notifyDraw } from "@/lib/push";
 
 const noStore = { "Cache-Control": "no-store" };
 
@@ -22,6 +23,8 @@ export async function GET(req: Request) {
     if (complete && result.date === bangkokToday()) {
       revalidateTag("latest", "max");
       revalidateTag("draws", "max");
+      // แจ้งเตือนหลังตอบกลับไปแล้ว ไม่ให้ผู้ใช้รอ (notifyDraw ส่งครั้งเดียวต่องวด)
+      after(() => notifyDraw(result).catch((e) => console.error("notify failed", e)));
     }
     return Response.json({ result, complete }, { headers: noStore });
   } catch (e) {

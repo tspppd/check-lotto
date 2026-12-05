@@ -1,10 +1,10 @@
 // Service worker ของแอปตรวจสลาก — ทำให้เปิดได้และตรวจเลขได้แม้ไม่มีเน็ต
 // เปลี่ยน VERSION เมื่อแก้ไฟล์นี้ เพื่อล้าง cache เก่า
-const VERSION = "v1";
+const VERSION = "v3";
 const PAGES = `pages-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const DATA = `data-${VERSION}`;
-const PRECACHE = ["/", "/results", "/manifest.webmanifest", "/pwa-icon/192"];
+const PRECACHE = ["/", "/results", "/my-tickets", "/scan", "/history", "/manifest.webmanifest", "/pwa-icon/192"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -72,4 +72,36 @@ self.addEventListener("fetch", (event) => {
   } else if (url.pathname.startsWith("/api/results/") || url.pathname === "/api/draws") {
     event.respondWith(staleWhileRevalidate(request, DATA));
   }
+});
+
+// ---- Web Push: แจ้งเตือนเมื่อผลรางวัลออก ----
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "ผลสลากออกแล้ว", {
+      body: data.body || "แตะเพื่อตรวจสลากของคุณ",
+      icon: "/pwa-icon/192",
+      badge: "/pwa-icon/192",
+      lang: "th",
+      tag: data.tag,
+      data: { url: data.url || "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const open = list.find((c) => c.url.startsWith(self.location.origin));
+      if (open) return open.navigate(url).then((c) => (c || open).focus());
+      return self.clients.openWindow(url);
+    }),
+  );
 });
