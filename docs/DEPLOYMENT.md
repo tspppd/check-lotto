@@ -46,7 +46,8 @@ Neon Console → โปรเจ็คนี้ → **Branches**
 ใส่ผ่าน CLI ได้ (ใส่แบบ `--sensitive` เพื่อไม่ให้ใครเปิดดูค่าได้อีก):
 
 ```bash
-openssl rand -hex 32 | vercel env add CRON_SECRET production --sensitive
+# printf %s ตัดบรรทัดใหม่ทิ้ง (ถ้ามี newline ต่อท้าย Vercel จะ build ไม่ผ่าน: INVALID_CRON_SECRET)
+printf %s "$(openssl rand -hex 32)" | vercel env add CRON_SECRET production --sensitive
 vercel env add DATABASE_URL production --sensitive        # วาง Neon main (pooled)
 vercel env add DATABASE_URL preview staging --sensitive   # วาง Neon staging (pooled) — ต้องเชื่อม Git ก่อน
 vercel env add DATABASE_URL preview --sensitive           # วาง Neon dev (pooled)

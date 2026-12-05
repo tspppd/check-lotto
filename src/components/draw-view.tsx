@@ -5,7 +5,18 @@ import { TicketChecker } from "@/components/ticket-checker";
 import type { LotteryResult } from "@/lib/lotto/types";
 import { thaiDate } from "@/lib/thai-date";
 
-export function DrawView({ result, backHref }: { result: LotteryResult; backHref?: string }) {
+export function DrawView({
+  result,
+  backHref,
+  banner,
+  live = false,
+}: {
+  result: LotteryResult;
+  backHref?: string;
+  /** แถบสถานะใต้หัวข้อ เช่น "กำลังออกรางวัล" */
+  banner?: React.ReactNode;
+  live?: boolean;
+}) {
   return (
     <>
       <PageHeader
@@ -19,9 +30,10 @@ export function DrawView({ result, backHref }: { result: LotteryResult; backHref
         }
       />
       <main className="flex flex-col gap-5 p-5">
+        {banner}
         {/* key: ล้างช่องกรอกเมื่อเปลี่ยนงวด */}
         <TicketChecker key={result.date} result={result} />
-        <ResultBoard result={result} />
+        <ResultBoard result={result} live={live} />
         <p className="text-center text-base text-muted-foreground">
           แอปนี้ไม่ใช่แอปทางการของสำนักงานสลากกินแบ่งรัฐบาล
           <br />
