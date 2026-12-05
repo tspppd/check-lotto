@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// หนึ่งงวดการออกรางวัล
+model Draw {
+  id         String        @id @default(cuid())
+  drawDate   DateTime      @unique @db.Date
+  pdfUrl     String?
+  youtubeUrl String?
+  /// response เดิมจากกองสลาก เก็บไว้เผื่อ API เปลี่ยนรูปแบบ
+  raw        Json
+  prizes     PrizeNumber[]
+  fetchedAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+}
+
+/// เลขที่ถูกรางวัลแต่ละตัว (1 งวดมี 172 แถว)
+model PrizeNumber {
+  id     String    @id @default(cuid())
+  drawId String
+  draw   Draw      @relation(fields: [drawId], references: [id], onDelete: Cascade)
+  type   PrizeType
+  number String
+  amount Int
+
+  @@unique([drawId, type, number])
+  @@index([number])
+}
+
+enum PrizeType {
+  FIRST
+  NEAR1
+  SECOND
+  THIRD
+  FOURTH
+  FIFTH
+  FRONT3
+  LAST3
+  LAST2
+}
+
+/// ใช้ใน Phase 3 (Web Push แจ้งผลรางวัล)
+model PushSubscription {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  keys      Json
+  createdAt DateTime @default(now())
+}
