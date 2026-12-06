@@ -30,7 +30,7 @@ export function PushToggle() {
           <Bell className="size-6 shrink-0 text-primary" aria-hidden />
           อยากให้แจ้งเตือนเมื่อผลออก? ติดตั้งแอปก่อน แล้วเปิดจากหน้าจอโฮม
         </p>
-        <InstallApp compact />
+        <InstallApp alwaysOpen />
       </section>
     );
   }
