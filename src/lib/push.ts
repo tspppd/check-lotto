@@ -14,7 +14,13 @@ export function pushConfigured(): boolean {
   const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const priv = process.env.VAPID_PRIVATE_KEY;
   if (!pub || !priv) return (configured = false);
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@example.com", pub, priv);
+  try {
+    webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@example.com", pub, priv);
+  } catch (e) {
+    // ค่าผิดรูปแบบ (เช่น VAPID_SUBJECT ไม่มี mailto:) ปิดระบบแจ้งเตือนแทนที่จะทำให้ API พัง
+    console.error("VAPID config invalid, push disabled:", (e as Error).message);
+    return (configured = false);
+  }
   return (configured = true);
 }
 
